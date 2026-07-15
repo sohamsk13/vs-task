@@ -1,47 +1,42 @@
 // outputNode.js
 
 import { useState } from 'react';
-import { Handle, Position } from 'reactflow';
+import { useStore } from '../store';
+import { BaseNode, inputStyle, labelStyle } from './BaseNode';
 
 export const OutputNode = ({ id, data }) => {
   const [currName, setCurrName] = useState(data?.outputName || id.replace('customOutput-', 'output_'));
   const [outputType, setOutputType] = useState(data.outputType || 'Text');
-
-  const handleNameChange = (e) => {
-    setCurrName(e.target.value);
-  };
-
-  const handleTypeChange = (e) => {
-    setOutputType(e.target.value);
-  };
+  const updateNodeField = useStore((s) => s.updateNodeField);
 
   return (
-    <div style={{width: 200, height: 80, border: '1px solid black'}}>
-      <Handle
-        type="target"
-        position={Position.Left}
-        id={`${id}-value`}
-      />
-      <div>
-        <span>Output</span>
+    <BaseNode
+      id={id}
+      type="customOutput"
+      title="Output"
+      inputs={[{ id: `${id}-value`, label: 'value' }]}
+    >
+      <div style={{ marginBottom: '8px' }}>
+        <label style={labelStyle}>Name</label>
+        <input
+          style={inputStyle}
+          type="text"
+          value={currName}
+          onChange={(e) => { setCurrName(e.target.value); updateNodeField(id, 'outputName', e.target.value); }}
+        />
       </div>
       <div>
-        <label>
-          Name:
-          <input 
-            type="text" 
-            value={currName} 
-            onChange={handleNameChange} 
-          />
-        </label>
-        <label>
-          Type:
-          <select value={outputType} onChange={handleTypeChange}>
-            <option value="Text">Text</option>
-            <option value="File">Image</option>
-          </select>
-        </label>
+        <label style={labelStyle}>Type</label>
+        <select
+          style={{ ...inputStyle, cursor: 'pointer' }}
+          value={outputType}
+          onChange={(e) => { setOutputType(e.target.value); updateNodeField(id, 'outputType', e.target.value); }}
+        >
+          <option value="Text">Text</option>
+          <option value="Image">Image</option>
+          <option value="File">File</option>
+        </select>
       </div>
-    </div>
+    </BaseNode>
   );
-}
+};

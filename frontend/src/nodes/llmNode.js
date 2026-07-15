@@ -1,34 +1,38 @@
 // llmNode.js
 
-import { Handle, Position } from 'reactflow';
+import { useState } from 'react';
+import { useStore } from '../store';
+import { BaseNode, inputStyle, labelStyle } from './BaseNode';
 
 export const LLMNode = ({ id, data }) => {
+  const [model, setModel] = useState(data?.model || 'gpt-4o');
+  const updateNodeField = useStore((s) => s.updateNodeField);
 
   return (
-    <div style={{width: 200, height: 80, border: '1px solid black'}}>
-      <Handle
-        type="target"
-        position={Position.Left}
-        id={`${id}-system`}
-        style={{top: `${100/3}%`}}
-      />
-      <Handle
-        type="target"
-        position={Position.Left}
-        id={`${id}-prompt`}
-        style={{top: `${200/3}%`}}
-      />
+    <BaseNode
+      id={id}
+      type="llm"
+      title="LLM"
+      inputs={[
+        { id: `${id}-system`, label: 'system' },
+        { id: `${id}-prompt`, label: 'prompt' },
+      ]}
+      outputs={[{ id: `${id}-response`, label: 'response' }]}
+    >
       <div>
-        <span>LLM</span>
+        <label style={labelStyle}>Model</label>
+        <select
+          style={{ ...inputStyle, cursor: 'pointer' }}
+          value={model}
+          onChange={(e) => { setModel(e.target.value); updateNodeField(id, 'model', e.target.value); }}
+        >
+          <option value="gpt-4o">GPT-4o</option>
+          <option value="gpt-4-turbo">GPT-4 Turbo</option>
+          <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+          <option value="claude-3-opus">Claude 3 Opus</option>
+          <option value="claude-3-sonnet">Claude 3 Sonnet</option>
+        </select>
       </div>
-      <div>
-        <span>This is a LLM.</span>
-      </div>
-      <Handle
-        type="source"
-        position={Position.Right}
-        id={`${id}-response`}
-      />
-    </div>
+    </BaseNode>
   );
-}
+};
